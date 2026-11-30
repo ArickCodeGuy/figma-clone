@@ -120,3 +120,7 @@ updated playwright screenshots
 ### 0.0.18
 
 - `kcol` fix
+
+### 0.0.19
+
+- `KTable`

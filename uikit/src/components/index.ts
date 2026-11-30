@@ -13,3 +13,4 @@ export * from './KSelect';
 export * from './KModal';
 export * from './KAlert';
 export * from './KNestedListDragAndDrop';
+export * from './KTable';

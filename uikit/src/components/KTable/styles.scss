@@ -1,0 +1,136 @@
+@use '../../assets/styles/vars' as *;
+
+.KTable {
+  --k-table-border-color: rgba(var(--rgba-contrast), 0.15);
+
+  width: 100%;
+  color: var(--color-primary);
+
+  &-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--k-table-border-color);
+    border-radius: $block-border-radius;
+  }
+
+  &-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px $block-padding-left;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    white-space: nowrap;
+    background-color: var(--block-color);
+  }
+
+  // Looks like plain head text, but is a button: focusable and clickable
+  &-headText {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--btn-color);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+  }
+
+  &-sortIcon {
+    display: inline-flex;
+    opacity: 0.35;
+
+    &--active {
+      opacity: 1;
+    }
+  }
+
+  &-headText--sortable:hover &-sortIcon {
+    opacity: 1;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--k-table-border-color);
+
+    &:hover {
+      background-color: rgba(var(--rgba-contrast), 0.05);
+    }
+  }
+
+  // Only as wide as its button, first in the row
+  &-actions {
+    width: 1%;
+    white-space: nowrap;
+    padding-right: 0 !important;
+  }
+
+  &-empty {
+    text-align: center !important;
+    color: var(--color-secondary);
+  }
+
+  &-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: var(--font-size-sm);
+  }
+
+  &-paginationInfo {
+    margin-right: auto;
+    color: var(--color-secondary);
+  }
+
+  &-paginationPage {
+    min-width: 3em;
+    text-align: center;
+  }
+
+  // Named for screen readers, invisible on screen
+  &-visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// In `body`, outside `.KTable`
+.KTableActionsPopup {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  color: var(--color-primary);
+  background-color: var(--block-color);
+  border-radius: $block-border-radius;
+  box-shadow: 0 6px 20px rgba(var(--rgba-bgc), 0.35);
+
+  & &-item {
+    width: 100%;
+    justify-content: flex-start;
+    white-space: nowrap;
+    text-align: left;
+  }
+}
