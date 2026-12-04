@@ -10,6 +10,7 @@ import './styles.scss';
 import { classNameArrayToString } from '../../utils';
 import { KButton } from '../KButton';
 import { KIcon } from '../KIcon';
+import { KCheckbox } from '../KCheckbox';
 import { KTableActionsPopup } from './KTableActionsPopup';
 import { nextSort, sortRows } from './sortRows';
 
@@ -28,6 +29,7 @@ type OpenActions<K extends string> = {
  * - `actions` - first column, a button per row opens a popup with them
  * - head text click - sorts by that column and calls `headTextClick`
  * - `pageSize` - shows that many rows per page with pagination below
+ * - `selectable` - checkbox column first, `selectActions` act on the checked rows
  */
 export function KTable<K extends string = string>(props: KTableProps<K>) {
   const actions = props.actions ?? [];
@@ -38,6 +40,34 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
   );
   const [page, setPage] = useState(1);
   const [openActions, setOpenActions] = useState<OpenActions<K>>();
+
+  const selectable = !!props.selectable;
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(
+    () => new Set((props.selectedRows ?? []).map((row) => row.key)),
+  );
+  useEffect(() => {
+    if (props.selectedRows) {
+      setSelectedKeys(new Set(props.selectedRows.map((row) => row.key)));
+    }
+  }, [props.selectedRows]);
+
+  // Rows removed from `body` drop out of the selection
+  const selectedRows = useMemo(
+    () => props.body.filter((row) => selectedKeys.has(row.key)),
+    [props.body, selectedKeys],
+  );
+
+  function updateSelection(next: Set<string>): void {
+    setSelectedKeys(next);
+    props.onSelectedRowsChange?.(props.body.filter((row) => next.has(row.key)));
+  }
+
+  function toggleRow(row: KTableBodyItem<K>, checked: boolean): void {
+    const next = new Set(selectedKeys);
+    if (checked) next.add(row.key);
+    else next.delete(row.key);
+    updateSelection(next);
+  }
 
   const rows = useMemo(() => sortRows(props.body, sort), [props.body, sort]);
 
@@ -63,6 +93,29 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagesCount]);
 
+  const isPageSelected =
+    visibleRows.length > 0 &&
+    visibleRows.every((row) => selectedKeys.has(row.key));
+
+  /** Head checkbox: (un)selects the rows of the current page, keeps the others */
+  function togglePage(checked: boolean): void {
+    const next = new Set(selectedKeys);
+    for (const row of visibleRows) {
+      if (checked) next.add(row.key);
+      else next.delete(row.key);
+    }
+    updateSelection(next);
+  }
+
+  function handleRowDoubleClick(
+    row: KTableBodyItem<K>,
+    e: React.MouseEvent<HTMLTableRowElement>,
+  ): void {
+    // Double clicking the checkbox or the actions button is not opening the row
+    if ((e.target as HTMLElement).closest('button, input, label, a')) return;
+    props.onRowDoubleClick?.(row);
+  }
+
   function handleHeadTextClick(column: KTableHeadItem<K>): void {
     let next = sort;
     if (column.sortable !== false) {
@@ -84,16 +137,50 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
     );
   }
 
-  const columnsCount = props.head.length + (hasActions ? 1 : 0);
+  const columnsCount =
+    props.head.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0);
+  const selectActions = props.selectActions ?? [];
   const classNames = classNameArrayToString(['KTable', props.className]);
 
   return (
     <div className={classNames} style={props.style}>
+      {selectActions.length ? (
+        <div className="KTable-selectActions">
+          {selectActions.map((selectAction, idx) => (
+            <KButton
+              key={selectAction.title ?? idx}
+              type="button"
+              presetStyle="SECONDARY"
+              iconLeft={selectAction.iconLeft}
+              title={selectAction.title}
+              disabled={!selectedRows.length}
+              onClick={() => selectAction.action(selectedRows)}
+            >
+              {selectAction.children}
+            </KButton>
+          ))}
+          {selectable ? (
+            <span className="KTable-selectedCount" aria-live="polite">
+              {selectedRows.length} selected
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       {/* Scrolls sideways instead of overflowing on narrow screens */}
       <div className="KTable-scroll">
         <table className="KTable-table">
           <thead>
             <tr>
+              {selectable ? (
+                <th className="KTable-select" scope="col">
+                  <KCheckbox
+                    checked={isPageSelected}
+                    disabled={!visibleRows.length}
+                    title="Select all on this page"
+                    onChange={togglePage}
+                  />
+                </th>
+              ) : null}
               {hasActions ? (
                 <th className="KTable-actions" scope="col">
                   <span className="KTable-visuallyHidden">Actions</span>
@@ -154,7 +241,30 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
           <tbody>
             {visibleRows.length ? (
               visibleRows.map((row) => (
-                <tr key={row.key}>
+                <tr
+                  key={row.key}
+                  className={classNameArrayToString([
+                    selectedKeys.has(row.key)
+                      ? 'KTable-row--selected'
+                      : undefined,
+                    props.onRowDoubleClick
+                      ? 'KTable-row--clickable'
+                      : undefined,
+                  ])}
+                  aria-selected={
+                    selectable ? selectedKeys.has(row.key) : undefined
+                  }
+                  onDoubleClick={(e) => handleRowDoubleClick(row, e)}
+                >
+                  {selectable ? (
+                    <td className="KTable-select">
+                      <KCheckbox
+                        checked={selectedKeys.has(row.key)}
+                        title="Select row"
+                        onChange={(checked) => toggleRow(row, checked)}
+                      />
+                    </td>
+                  ) : null}
                   {hasActions ? (
                     <td className="KTable-actions">
                       <KButton

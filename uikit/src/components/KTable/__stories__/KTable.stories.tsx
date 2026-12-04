@@ -74,3 +74,31 @@ export const Paginated: Story = {
 export const Empty: Story = {
   args: { head, body: [], actions },
 };
+
+const selectActions = [
+  { iconLeft: 'copy' as const, children: 'Duplicate', action: fn() },
+  { iconLeft: 'trash' as const, children: 'Delete', action: fn() },
+];
+
+export const Selectable: Story = {
+  args: {
+    head,
+    body,
+    actions,
+    selectable: true,
+    selectActions,
+    onSelectedRowsChange: fn(),
+    onRowDoubleClick: fn(),
+  },
+};
+
+export const Preselected: Story = {
+  args: {
+    head,
+    body,
+    selectable: true,
+    selectActions,
+    selectedRows: [body[1]],
+    onSelectedRowsChange: fn(),
+  },
+};

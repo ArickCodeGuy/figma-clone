@@ -64,8 +64,14 @@ export type KTableProps<K extends string = string> = {
   emptyText?: string;
   className?: string;
   style?: React.CSSProperties;
+  /** Double click on a row, not on its checkbox or actions button */
   onRowDoubleClick?: (item: KTableBodyItem<K>) => void;
+  /** Adds a checkbox column first, the head checkbox selects the rows of the current page */
   selectable?: boolean;
+  /** Selected rows, matched by `key`. The table updates it itself and reports changes */
   selectedRows?: KTableBodyItem<K>[];
+  /** Called with all selected rows, in `body` order, whenever the selection changes */
+  onSelectedRowsChange?: (rows: KTableBodyItem<K>[]) => void;
+  /** Buttons above the table, called with the selected rows. Disabled while none are selected */
   selectActions?: KTableSelectAction<K>[];
 };

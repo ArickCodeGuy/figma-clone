@@ -12,7 +12,7 @@ dist
 dist-ssr
 *.local
 .cache
-figmaclone-uikit-*.tgz
+react-uikit-*.tgz
 
 # Editor directories and files
 .vscode/*

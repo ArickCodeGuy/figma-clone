@@ -286,4 +286,119 @@ test.describe('KTable', { tag: '@KTable' }, () => {
 
     expect(await component.screenshot()).toMatchSnapshot('KTable.Empty.png');
   });
+
+  test('render story: <KTable.Selectable>', async ({ mount }) => {
+    const component = await mount(<KTableComposedStories.Selectable />);
+
+    // Checkbox column first, then actions, then data
+    await expect(
+      component.locator('thead th:first-child .KCheckbox'),
+    ).toHaveCount(1);
+    await expect(
+      component.locator('tbody tr td:first-child .KCheckbox'),
+    ).toHaveCount(3);
+    await expect(
+      component.locator('tbody tr td:nth-child(2) button'),
+    ).toHaveCount(3);
+    await expect(column(component, 3)).toHaveText([
+      'Background',
+      'Logo',
+      'Divider',
+    ]);
+
+    // Select actions above the table, disabled while nothing is selected
+    const buttons = component.locator('.KTable-selectActions button');
+    await expect(buttons).toHaveText(['Duplicate', 'Delete']);
+    for (const button of await buttons.all())
+      await expect(button).toBeDisabled();
+    await expect(component.locator('.KTable-selectedCount')).toHaveText(
+      '0 selected',
+    );
+
+    expect(await component.screenshot()).toMatchSnapshot(
+      'KTable.Selectable.png',
+    );
+  });
+
+  test('select: rows, select all and select actions', async ({ mount }) => {
+    const deleted: string[][] = [];
+    const changes: string[][] = [];
+    const component = await mount(
+      <KTableComposedStories.Selectable
+        selectActions={[
+          {
+            iconLeft: 'trash',
+            children: 'Delete',
+            action: (rows) => deleted.push(rows.map((row) => row.key)),
+          },
+        ]}
+        onSelectedRowsChange={(rows) =>
+          changes.push(rows.map((row) => row.key))
+        }
+      />,
+    );
+    const rowCheckbox = (n: number) =>
+      component.locator('tbody tr').nth(n).locator('.KCheckbox');
+    const deleteButton = component.getByRole('button', { name: 'Delete' });
+
+    await rowCheckbox(2).click();
+    await rowCheckbox(0).click();
+    await expect(deleteButton).toBeEnabled();
+    await expect(
+      component.locator('tbody tr.KTable-row--selected'),
+    ).toHaveCount(2);
+    await expect(component.locator('.KTable-selectedCount')).toHaveText(
+      '2 selected',
+    );
+
+    // Selected rows in body order
+    await deleteButton.click();
+    await expect.poll(() => deleted).toEqual([['1', '3']]);
+
+    // Head checkbox selects all, then clears all
+    const all = component.locator('thead .KCheckbox');
+    await all.click();
+    await expect(component.locator('thead input')).toBeChecked();
+    await all.click();
+    await expect(deleteButton).toBeDisabled();
+    await expect
+      .poll(() => changes)
+      .toEqual([['3'], ['1', '3'], ['1', '2', '3'], []]);
+  });
+
+  test('render story: <KTable.Preselected>', async ({ mount }) => {
+    const component = await mount(<KTableComposedStories.Preselected />);
+
+    await expect(component.locator('tbody input').nth(1)).toBeChecked();
+    await expect(component.locator('tbody tr.KTable-row--selected')).toHaveText(
+      /Logo/,
+    );
+    await expect(
+      component.getByRole('button', { name: 'Delete' }),
+    ).toBeEnabled();
+    // Head checkbox, data columns; no actions column
+    await expect(component.locator('td.KTable-select')).toHaveCount(3);
+
+    expect(await component.screenshot()).toMatchSnapshot(
+      'KTable.Preselected.png',
+    );
+  });
+
+  test('row double click, not on the checkbox or actions button', async ({
+    mount,
+  }) => {
+    const opened: string[] = [];
+    const component = await mount(
+      <KTableComposedStories.Selectable
+        onRowDoubleClick={(row) => opened.push(row.key)}
+      />,
+    );
+    const row = component.locator('tbody tr').nth(1);
+
+    await row.locator('td').nth(2).dblclick();
+    await row.locator('.KCheckbox').dblclick();
+    await row.getByRole('button', { name: 'Actions' }).dblclick();
+    await component.page().keyboard.press('Escape');
+    await expect.poll(() => opened).toEqual(['2']);
+  });
 });

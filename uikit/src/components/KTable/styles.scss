@@ -72,6 +72,34 @@
     }
   }
 
+  &-selectActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  &-selectedCount {
+    color: var(--color-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  // Checkbox column, only as wide as the checkbox
+  &-select {
+    width: 1%;
+    padding-right: 0 !important;
+  }
+
+  tbody tr.KTable-row--selected {
+    background-color: rgba(var(--rgba-contrast), 0.1);
+  }
+
+  &-row--clickable {
+    cursor: pointer;
+    user-select: none;
+  }
+
   // Only as wide as its button, first in the row
   &-actions {
     width: 1%;
