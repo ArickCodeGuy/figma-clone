@@ -16,18 +16,22 @@ export const Primary: Story = {
     actions: [
       {
         iconLeft: 'user',
+        title: 'User',
         onClick: () => fn,
       },
       {
         iconLeft: 'user',
+        title: 'User',
         onClick: () => fn,
       },
       {
         iconLeft: 'user',
+        title: 'User',
         onClick: () => fn,
       },
       {
         iconLeft: 'user',
+        title: 'User',
         onClick: () => fn,
       },
     ],

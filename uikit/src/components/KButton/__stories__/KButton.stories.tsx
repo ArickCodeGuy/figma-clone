@@ -14,6 +14,7 @@ type Story = StoryObj<typeof KButton>;
 export const Primary: Story = {
   args: {
     children: 'Primary',
+    autoFocus: true,
   },
 };
 

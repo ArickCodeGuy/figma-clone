@@ -124,3 +124,9 @@ updated playwright screenshots
 ### 0.0.19
 
 - `KTable`
+
+### 0.0.20
+
+- `KButton` `autoFocus`
+- `KTable` group actions, select, double click
+- `KTitle` action item title

@@ -27,6 +27,7 @@ export function KButton(props: KButtonProps) {
       type={props.type}
       style={props.style}
       disabled={props.disabled}
+      autoFocus={props.autoFocus}
       onClick={(e) => props.onClick?.(e)}
     >
       <KButtonIcon

@@ -25,4 +25,5 @@ export type KButtonProps = {
   title?: string;
   presetStyle?: KButtonPresetStyles;
   style?: React.CSSProperties;
+  autoFocus?: boolean;
 };

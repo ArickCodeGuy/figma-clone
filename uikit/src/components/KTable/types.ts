@@ -1,3 +1,4 @@
+import type { KButtonProps } from '../KButton';
 import type { KIconNames } from '../KIcon/iconNames';
 
 export type KTableCellContent = string | number | undefined | null;
@@ -37,6 +38,13 @@ export type KTableSort<K extends string = string> = {
   direction: KTableSortDirection;
 };
 
+export type KTableSelectAction<K extends string = string> = Pick<
+  KButtonProps,
+  'iconLeft' | 'children' | 'title'
+> & {
+  action: (item: KTableBodyItem<K>[]) => void;
+};
+
 export type KTableProps<K extends string = string> = {
   head: KTableHead<K>;
   body: KTableBody<K>;
@@ -56,4 +64,8 @@ export type KTableProps<K extends string = string> = {
   emptyText?: string;
   className?: string;
   style?: React.CSSProperties;
+  onRowDoubleClick?: (item: KTableBodyItem<K>) => void;
+  selectable?: boolean;
+  selectedRows?: KTableBodyItem<K>[];
+  selectActions?: KTableSelectAction<K>[];
 };
