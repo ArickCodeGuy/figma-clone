@@ -130,3 +130,9 @@ updated playwright screenshots
 - `KButton` `autoFocus`
 - `KTable` group actions, select, double click
 - `KTitle` action item title
+
+### 0.0.21
+
+- `KModal` no longer flashes for a frame when mounted closed
+- `KButton` `autoFocus` focuses on mount, also inside an opening `KModal`
+- `KTitle` `actionsPresetStyle`

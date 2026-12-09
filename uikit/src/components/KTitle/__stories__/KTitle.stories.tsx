@@ -37,3 +37,20 @@ export const Primary: Story = {
     ],
   },
 };
+
+export const ActionsPresetStyle: Story = {
+  args: {
+    children: 'Title',
+    actionsPresetStyle: 'SECONDARY-TRANSPARENT',
+    actions: [
+      { iconLeft: 'pen', title: 'Edit', onClick: fn() },
+      { iconLeft: 'trash', title: 'Delete', onClick: fn() },
+      {
+        iconLeft: 'plus',
+        title: 'Add',
+        presetStyle: 'DEFAULT',
+        onClick: fn(),
+      },
+    ],
+  },
+};

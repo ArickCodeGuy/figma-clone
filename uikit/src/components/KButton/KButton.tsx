@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { KButtonPresetStyles, KButtonProps, KButtonSizes } from './types';
 import './styles.scss';
 import { classNameArrayToString } from '../../utils';
@@ -7,6 +8,26 @@ import type { KIconProps } from '../KIcon';
 import { KButtonIconParentToKButtonIconProps } from './utils/KButtonIconParentToKIconProps';
 
 export function KButton(props: KButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Focus on mount. A passive effect runs after the parents' layout effects, so a button inside
+  // a container that is shown in the same render (e.g. an opening `KModal`) is already focusable.
+  // The native `autoFocus` is not used: React applies it while committing, before such a container
+  // is shown, and `focus()` on a hidden element does nothing
+  useEffect(() => {
+    if (!props.autoFocus) return;
+
+    const button = buttonRef.current;
+    button?.focus();
+    if (!button || document.activeElement === button) return;
+
+    // Still hidden, the container is shown by a later render: try once more on the next frame
+    const frame = requestAnimationFrame(() => button.focus());
+    return () => cancelAnimationFrame(frame);
+    // Only on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const size: KButtonSizes = props.size ?? 'DEFAULT';
   const presetStyle: KButtonPresetStyles = props.presetStyle ?? 'DEFAULT';
 
@@ -22,12 +43,12 @@ export function KButton(props: KButtonProps) {
 
   return (
     <button
+      ref={buttonRef}
       className={className}
       title={props.title}
       type={props.type}
       style={props.style}
       disabled={props.disabled}
-      autoFocus={props.autoFocus}
       onClick={(e) => props.onClick?.(e)}
     >
       <KButtonIcon

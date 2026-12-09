@@ -25,5 +25,6 @@ export type KButtonProps = {
   title?: string;
   presetStyle?: KButtonPresetStyles;
   style?: React.CSSProperties;
+  /** Focuses the button when it mounts */
   autoFocus?: boolean;
 };

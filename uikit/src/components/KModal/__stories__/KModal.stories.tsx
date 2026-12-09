@@ -61,3 +61,15 @@ export const Small: Story = {
     close: fn,
   },
 };
+
+export const Closed: Story = {
+  args: {
+    isShown: false,
+    children: (
+      <KButton type="button" autoFocus>
+        Focused when shown
+      </KButton>
+    ),
+    close: fn,
+  },
+};

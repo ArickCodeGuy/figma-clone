@@ -9,6 +9,7 @@ export function KTitle(props: KTitleProps) {
     props.actions.map<KButtonProps>((i) => ({
       ...i,
       size: 'MINI',
+      presetStyle: i.presetStyle ?? props.actionsPresetStyle,
     }));
 
   return (

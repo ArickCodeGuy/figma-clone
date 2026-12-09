@@ -18,7 +18,7 @@ test.describe('KButton', { tag: '@KButton' }, () => {
     expect(component).toHaveClass(/KButton--preset-style-SECONDARY/);
 
     expect(await component.screenshot()).toMatchSnapshot(
-      'KButton.Secondary.png'
+      'KButton.Secondary.png',
     );
   });
 
@@ -26,14 +26,14 @@ test.describe('KButton', { tag: '@KButton' }, () => {
     mount,
   }) => {
     const component = await mount(
-      <KButtonComposedStories.MiniIconTransparentButton />
+      <KButtonComposedStories.MiniIconTransparentButton />,
     );
 
     expect(component).toHaveClass(/KButton--size-MINI/);
     expect(component).toHaveClass(/KButton--preset-style-TRANSPARENT/);
 
     expect(await component.screenshot()).toMatchSnapshot(
-      'KButton.MiniIconTransparentButton.png'
+      'KButton.MiniIconTransparentButton.png',
     );
   });
 
@@ -41,7 +41,17 @@ test.describe('KButton', { tag: '@KButton' }, () => {
     const component = await mount(<KButtonComposedStories.MiniWithIcons />);
 
     expect(await component.screenshot()).toMatchSnapshot(
-      'KButton.MiniWithIcons.png'
+      'KButton.MiniWithIcons.png',
     );
+  });
+
+  test('autoFocus: focused on mount', async ({ mount }) => {
+    const component = await mount(<KButtonComposedStories.Primary />);
+    await expect(component).toBeFocused();
+  });
+
+  test('no autoFocus: not focused', async ({ mount }) => {
+    const component = await mount(<KButtonComposedStories.Secondary />);
+    await expect(component).not.toBeFocused();
   });
 });
