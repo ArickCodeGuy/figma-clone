@@ -2,6 +2,7 @@ import type { KTitleProps } from './types';
 import './styles.scss';
 import { KList } from '../KList';
 import { KButton, type KButtonProps } from '../KButton';
+import { classNameArrayToString } from '../../utils';
 
 export function KTitle(props: KTitleProps) {
   const actions =
@@ -13,7 +14,10 @@ export function KTitle(props: KTitleProps) {
     }));
 
   return (
-    <div className="KTitle" style={props.style}>
+    <div
+      className={classNameArrayToString(['KTitle', props.className])}
+      style={props.style}
+    >
       <div className="children">{props.children}</div>
       {props.actions && (
         <KList

@@ -11,5 +11,6 @@ export type KTitleProps = {
   actions?: KTitleAction[];
   /** `presetStyle` of action buttons without their own `presetStyle`. Default `DEFAULT` */
   actionsPresetStyle?: KButtonPresetStyles;
+  className?: string;
   style?: React.CSSProperties;
 };

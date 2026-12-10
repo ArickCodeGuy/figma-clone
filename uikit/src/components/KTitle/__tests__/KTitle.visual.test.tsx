@@ -31,4 +31,24 @@ test.describe('KTitle', { tag: '@KTitle' }, () => {
       'KTitle.ActionsPresetStyle.png',
     );
   });
+
+  test('className, margin-top except first child', async ({ mount }) => {
+    const component = await mount(
+      <div>
+        <KTitleComposedStories.Primary className="first" />
+        <KTitleComposedStories.Primary className="second" />
+      </div>,
+    );
+    const marginTop = (selector: string) =>
+      component
+        .locator(selector)
+        .evaluate((el) => getComputedStyle(el).marginTop);
+
+    await expect(component.locator('.KTitle.first')).toHaveCount(1);
+    expect(await marginTop('.KTitle.first')).toBe('0px');
+    const fontSize = await component
+      .locator('.KTitle.second')
+      .evaluate((el) => getComputedStyle(el).fontSize);
+    expect(await marginTop('.KTitle.second')).toBe(fontSize);
+  });
 });

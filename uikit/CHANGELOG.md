@@ -136,3 +136,12 @@ updated playwright screenshots
 - `KModal` no longer flashes for a frame when mounted closed
 - `KButton` `autoFocus` focuses on mount, also inside an opening `KModal`
 - `KTitle` `actionsPresetStyle`
+
+### 1.0.0
+
+- Version release
+
+### 1.0.1
+
+- `--column-gap` is set on mobile too
+- `KTitle` `className`, `margin-top: 1em` except first child

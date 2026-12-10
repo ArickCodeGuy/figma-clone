@@ -1,8 +1,12 @@
 .KTitle {
+  margin-top: 1em;
   margin-bottom: 1em;
   color: var(--color-primary);
   display: flex;
   justify-content: space-between;
   .KTitle-actions {
+  }
+  &:first-child {
+    margin-top: 0;
   }
 }
