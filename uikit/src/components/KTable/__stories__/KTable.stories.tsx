@@ -102,3 +102,24 @@ export const Preselected: Story = {
     onSelectedRowsChange: fn(),
   },
 };
+
+export const LongText: Story = {
+  args: {
+    head: [
+      { key: 'name', content: 'Name', style: { width: 140 } },
+      { key: 'description', content: 'Description' },
+    ],
+    body: [
+      {
+        key: '1',
+        content: {
+          name: 'Background',
+          description:
+            'Full size rectangle behind every other shape of the sketch, filled with the page color and locked, so it is not moved by accident',
+        },
+      },
+      { key: '2', content: { name: 'Logo', description: 'Circle' } },
+    ],
+    actions,
+  },
+};

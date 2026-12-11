@@ -2,6 +2,16 @@
 
 .KTable {
   --k-table-border-color: rgba(var(--rgba-contrast), 0.15);
+  --k-table-cell-padding-y: 2px;
+  --k-table-line-height: 1.2em;
+  // 2 lines of text. Every row has it, so pages of the same size have the same height
+  --k-table-row-height: calc(
+    2 * var(--k-table-line-height) + 2 * var(--k-table-cell-padding-y)
+  );
+
+  @media (min-width: $breakpoint-sm) {
+    --k-table-cell-padding-y: 8px;
+  }
 
   width: 100%;
   color: var(--color-primary);
@@ -20,9 +30,13 @@
 
   th,
   td {
-    padding: 8px $block-padding-left;
+    padding: var(--k-table-cell-padding-y) $block-padding-left-sm;
     text-align: left;
     vertical-align: middle;
+
+    @media (min-width: $breakpoint-sm) {
+      padding: var(--k-table-cell-padding-y) $block-padding-left;
+    }
   }
 
   th {
@@ -65,10 +79,32 @@
   }
 
   tbody tr {
+    height: var(--k-table-row-height);
     border-top: 1px solid var(--k-table-border-color);
 
     &:hover {
       background-color: rgba(var(--rgba-contrast), 0.05);
+    }
+  }
+
+  // At most 2 lines, the rest is cut with an ellipsis. Full text is in the cell's `title`
+  &-cellText {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    max-height: calc(2 * var(--k-table-line-height));
+    line-height: var(--k-table-line-height);
+    overflow: hidden;
+    overflow-wrap: break-word;
+  }
+
+  // Empty rows on the last page, so it is as high as the others
+  tbody tr.KTable-filler {
+    border-top-color: transparent;
+
+    &:hover {
+      background-color: transparent;
     }
   }
 

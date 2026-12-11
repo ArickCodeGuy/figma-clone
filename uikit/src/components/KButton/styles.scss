@@ -1,5 +1,14 @@
+@use '../../assets/styles/vars';
+
+// Smaller on mobile
 :root {
-  --k-button-default-padding: 10px;
+  --k-button-default-padding: 6px;
+  --k-button-default-gap: 6px;
+
+  @media (min-width: vars.$breakpoint-sm) {
+    --k-button-default-padding: 10px;
+    --k-button-default-gap: 10px;
+  }
 }
 
 .KButton {
@@ -10,7 +19,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: var(--k-button-default-gap);
   background-color: var(--k-button-bgc);
   border: 2px solid var(--k-button-bgc);
   color: var(--k-button-text-color);
@@ -27,9 +36,9 @@
 
   &--size {
     &-MINI {
-      gap: 3px;
-      font-size: 8px;
-      padding: 2px;
+      gap: 5px;
+      font-size: 11px;
+      padding: 4px;
       border-radius: calc(var(--block-roundness) / 2);
     }
   }

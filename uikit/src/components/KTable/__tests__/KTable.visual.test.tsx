@@ -401,4 +401,59 @@ test.describe('KTable', { tag: '@KTable' }, () => {
     await component.page().keyboard.press('Escape');
     await expect.poll(() => opened).toEqual(['2']);
   });
+
+  test('render story: <KTable.LongText>', async ({ mount }) => {
+    const component = await mount(<KTableComposedStories.LongText />);
+
+    // Head item `style`
+    const nameHead = component.locator('thead th').nth(1);
+    await expect(nameHead).toHaveAttribute('style', /width: 140px/);
+
+    // Every row is 2 lines high, long text is cut to 2 lines
+    const rows = component.locator('tbody tr');
+    const heights = await rows.evaluateAll((trs) =>
+      trs.map((tr) => tr.getBoundingClientRect().height),
+    );
+    // Within the 1px border, which collapsed borders share between rows
+    expect(Math.abs(heights[0] - heights[1])).toBeLessThanOrEqual(1);
+    const longText = rows.nth(0).locator('.KTable-cellText').nth(1);
+    const lineHeight = await longText.evaluate((el) =>
+      parseFloat(getComputedStyle(el).lineHeight),
+    );
+    expect((await longText.boundingBox())!.height).toBeLessThanOrEqual(
+      2 * lineHeight + 0.5,
+    );
+
+    // `title` only on cells whose text does not fit, set on hover
+    const longCell = rows.nth(0).locator('td').nth(2);
+    await longCell.hover();
+    await expect(longCell).toHaveAttribute(
+      'title',
+      /^Full size rectangle.*accident$/,
+    );
+    const shortCell = rows.nth(1).locator('td').nth(2);
+    await shortCell.hover();
+    await expect(shortCell).not.toHaveAttribute('title');
+
+    expect(await component.screenshot()).toMatchSnapshot('KTable.LongText.png');
+  });
+
+  test('pagination: same height on every page', async ({ mount }) => {
+    const component = await mount(<KTableComposedStories.Paginated />);
+    const table = component.locator('.KTable-scroll');
+    const height = (await table.boundingBox())!.height;
+
+    // Page 3 of 12 rows by 5 has 2 rows
+    await component.getByRole('button', { name: 'Next page' }).click();
+    await component.getByRole('button', { name: 'Next page' }).click();
+    await expect(component.locator('tbody tr:not(.KTable-filler)')).toHaveCount(
+      2,
+    );
+    await expect(component.locator('tbody tr.KTable-filler')).toHaveCount(3);
+    expect((await table.boundingBox())!.height).toBe(height);
+
+    expect(await component.screenshot()).toMatchSnapshot(
+      'KTable.PaginatedLastPage.png',
+    );
+  });
 });

@@ -25,6 +25,22 @@ type OpenActions<K extends string> = {
 };
 
 /**
+ * Cell text is cut to 2 lines. The full text goes to `title` only when it does not fit,
+ * checked on hover, so the layout is measured only for the hovered cell
+ */
+function updateCellTitle(e: React.MouseEvent<HTMLTableCellElement>): void {
+  const cell = e.currentTarget;
+  const text = cell.firstElementChild as HTMLElement | null;
+  if (!text) return;
+
+  const isCut =
+    text.scrollHeight > text.clientHeight + 1 ||
+    text.scrollWidth > text.clientWidth + 1;
+  if (isCut) cell.title = text.textContent ?? '';
+  else cell.removeAttribute('title');
+}
+
+/**
  * Table: `head` defines the columns by `key`, each `body` row fills them by the same key.
  * - `actions` - first column, a button per row opens a popup with them
  * - head text click - sorts by that column and calls `headTextClick`
@@ -140,6 +156,11 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
   const columnsCount =
     props.head.length + (hasActions ? 1 : 0) + (selectable ? 1 : 0);
   const selectActions = props.selectActions ?? [];
+
+  const hasPagination = !!pageSize && rows.length > pageSize;
+  const fillerRowsCount = hasPagination
+    ? pageSize - Math.max(visibleRows.length, 1)
+    : 0;
   const classNames = classNameArrayToString(['KTable', props.className]);
 
   return (
@@ -194,6 +215,7 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
                   <th
                     key={column.key}
                     scope="col"
+                    style={column.style}
                     aria-sort={
                       direction === 'asc'
                         ? 'ascending'
@@ -284,8 +306,10 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
                     </td>
                   ) : null}
                   {props.head.map((column) => (
-                    <td key={column.key}>
-                      {cellText(row.content[column.key])}
+                    <td key={column.key} onMouseEnter={updateCellTitle}>
+                      <div className="KTable-cellText">
+                        {cellText(row.content[column.key])}
+                      </div>
                     </td>
                   ))}
                 </tr>
@@ -297,11 +321,21 @@ export function KTable<K extends string = string>(props: KTableProps<K>) {
                 </td>
               </tr>
             )}
+            {/* Keeps the height of a full page on the last one */}
+            {Array.from({ length: fillerRowsCount }, (_, idx) => (
+              <tr
+                key={`filler-${idx}`}
+                className="KTable-filler"
+                aria-hidden="true"
+              >
+                <td colSpan={columnsCount || 1} />
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
 
-      {pageSize && rows.length > pageSize ? (
+      {hasPagination ? (
         <nav className="KTable-pagination" aria-label="Pagination">
           <span className="KTable-paginationInfo">
             {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, rows.length)}{' '}

@@ -10,6 +10,8 @@ export type KTableHeadItem<K extends string = string> = {
   content: KTableCellContent;
   /** Clicking the head text sorts by this column. Default `true` */
   sortable?: boolean;
+  /** Style of the head cell, e.g. `{ width: 120 }` sets the column width */
+  style?: React.CSSProperties;
 };
 
 export type KTableHead<K extends string = string> = KTableHeadItem<K>[];

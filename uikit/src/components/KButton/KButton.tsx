@@ -21,8 +21,16 @@ export function KButton(props: KButtonProps) {
     button?.focus();
     if (!button || document.activeElement === button) return;
 
-    // Still hidden, the container is shown by a later render: try once more on the next frame
-    const frame = requestAnimationFrame(() => button.focus());
+    // Still hidden, the container is shown by a later render: retry for a few frames
+    let frame = 0;
+    let triesLeft = 10;
+    const retry = () => {
+      button.focus();
+      if (document.activeElement !== button && --triesLeft > 0) {
+        frame = requestAnimationFrame(retry);
+      }
+    };
+    frame = requestAnimationFrame(retry);
     return () => cancelAnimationFrame(frame);
     // Only on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -145,3 +145,10 @@ updated playwright screenshots
 
 - `--column-gap` is set on mobile too
 - `KTitle` `className`, `margin-top: 1em` except first child
+
+### 1.0.2
+
+- `KButton` `MINI` icons 16px, smaller padding and gap on mobile
+- `KTable` rows are 2 lines high, longer text is cut with the full text in the cell's `title`
+- `KTable` same height on every page, the last one is filled with empty rows
+- `KTableHeadItem` `style`

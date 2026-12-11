@@ -54,4 +54,23 @@ test.describe('KButton', { tag: '@KButton' }, () => {
     const component = await mount(<KButtonComposedStories.Secondary />);
     await expect(component).not.toBeFocused();
   });
+
+  test('smaller on mobile', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 400, height: 600 });
+    const component = await mount(<KButtonComposedStories.Secondary />);
+    await expect(component).toHaveCSS('padding', '6px');
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(component).toHaveCSS('padding', '10px');
+  });
+
+  test('mini: 16px icon', async ({ mount }) => {
+    const component = await mount(
+      <KButtonComposedStories.MiniIconTransparentButton />,
+    );
+    await expect(component.locator('.KIcon')).toHaveAttribute(
+      'style',
+      /--size: 16px/,
+    );
+  });
 });

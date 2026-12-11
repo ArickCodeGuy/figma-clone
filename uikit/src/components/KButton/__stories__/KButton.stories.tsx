@@ -15,6 +15,7 @@ export const Primary: Story = {
   args: {
     children: 'Primary',
     autoFocus: true,
+    iconLeft: 'star',
   },
 };
 
