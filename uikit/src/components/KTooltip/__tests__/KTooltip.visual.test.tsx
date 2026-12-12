@@ -108,11 +108,16 @@ test.describe('KTooltip', { tag: '@KTooltip' }, () => {
       </div>,
     );
     const button = component.getByRole('button');
-    // Button at the very top of the window: no room above it
+    // Button at the very top of the window: no room above it.
+    // `instant`: the global styles scroll smoothly, and a hover while the page still
+    // moves lets the button slide away from the mouse
     await page.evaluate(
-      (top) => window.scrollTo(0, top),
+      (top) => window.scrollTo({ top, behavior: 'instant' }),
       (await button.boundingBox())!.y,
     );
+    await expect
+      .poll(async () => Math.round((await button.boundingBox())!.y))
+      .toBe(0);
     await button.hover();
     const tooltip = page.getByRole('tooltip');
 
@@ -134,7 +139,9 @@ test.describe('KTooltip', { tag: '@KTooltip' }, () => {
     await expect(tooltip).toBeVisible();
     const before = (await tooltip.boundingBox())!.y;
 
-    await page.evaluate(() => window.scrollBy(0, 40));
+    await page.evaluate(() =>
+      window.scrollBy({ top: 40, behavior: 'instant' }),
+    );
     await expect
       .poll(async () => (await tooltip.boundingBox())!.y)
       .toBe(before - 40);

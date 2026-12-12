@@ -1,7 +1,4 @@
 {
-  "status": "failed",
-  "failedTests": [
-    "dc7694f94e77b4afc709-e96c40d3dafee3a55047",
-    "dc7694f94e77b4afc709-bc3ecfa2a5b474f2cf81"
-  ]
+  "status": "passed",
+  "failedTests": []
 }

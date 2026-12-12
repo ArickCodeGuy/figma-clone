@@ -20,7 +20,7 @@ type Story = StoryObj<typeof KTooltip>;
 
 export const Primary: Story = {
   args: {
-    content: 'Save the sketch.\n Second line',
+    content: 'Save the sketch',
     children: (
       <KButton type="button" iconLeft="floppy-disk">
         Save
