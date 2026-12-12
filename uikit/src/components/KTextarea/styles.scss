@@ -1,0 +1,62 @@
+@use '../../assets/styles/vars' as *;
+
+.KTextarea {
+  --k-textarea-line-height: 1.3em;
+
+  position: relative;
+  display: inline-block;
+  width: 100%;
+
+  // Over the top padding, with the field's background, so scrolled text goes under it
+  .KTextarea-label {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: $block-padding-left;
+    right: $block-padding-left;
+    height: $block-padding-top;
+    padding-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: 8px;
+    line-height: 1em;
+    background-color: var(--block-color);
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: calc(
+      var(--k-textarea-rows) * var(--k-textarea-line-height) + 2 *
+        #{$block-padding-top}
+    );
+    background-color: var(--block-color);
+    border-radius: #{$block-border-radius};
+    padding: #{$block-padding-top} #{$block-padding-left};
+    font: inherit;
+    line-height: var(--k-textarea-line-height);
+    color: inherit;
+    // Line breaks and spaces are shown as typed
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    resize: vertical;
+    border: none;
+
+    &:focus {
+      outline: 2px solid rgb(126, 126, 254);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &--auto-resize textarea {
+    field-sizing: content;
+    resize: none;
+    max-height: calc(
+      var(--k-textarea-max-rows) * var(--k-textarea-line-height) + 2 *
+        #{$block-padding-top}
+    );
+  }
+}

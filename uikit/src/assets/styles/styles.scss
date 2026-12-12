@@ -364,3 +364,8 @@ select {
   flex-wrap: wrap;
   gap: var(--column-gap);
 }
+
+.tooltip-text-style {
+  position: relative;
+  top: -10px;
+}

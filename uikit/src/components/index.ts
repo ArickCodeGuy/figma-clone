@@ -14,3 +14,5 @@ export * from './KModal';
 export * from './KAlert';
 export * from './KNestedListDragAndDrop';
 export * from './KTable';
+export * from './KTooltip';
+export * from './KTextarea';

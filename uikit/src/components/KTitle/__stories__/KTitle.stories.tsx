@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import KTitle from '../KTitle';
 import { fn } from 'storybook/test';
+import { KTooltip } from '../../KTooltip';
+import { KIcon } from '../../KIcon';
 
 export default {
   title: 'Components/KTitle',
@@ -52,5 +54,18 @@ export const ActionsPresetStyle: Story = {
         onClick: fn(),
       },
     ],
+  },
+};
+
+export const TitleWithTooltip: Story = {
+  args: {
+    children: (
+      <>
+        Some text{' '}
+        <KTooltip className="tooltip-text-style" content="Tooltip text">
+          <KIcon name="circle-info" />
+        </KTooltip>
+      </>
+    ),
   },
 };

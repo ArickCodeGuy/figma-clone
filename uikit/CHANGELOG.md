@@ -152,3 +152,8 @@ updated playwright screenshots
 - `KTable` rows are 2 lines high, longer text is cut with the full text in the cell's `title`
 - `KTable` same height on every page, the last one is filled with empty rows
 - `KTableHeadItem` `style`
+
+### 1.0.3
+
+- `KTooltip`: on hover and keyboard focus, flips when it does not fit, multi-line text
+- `KTextarea`: multi-line field, `Enter` adds a line break, optional `autoResize` up to `maxRows`
