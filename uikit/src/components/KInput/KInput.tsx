@@ -52,6 +52,8 @@ export function KInput(props: KInputProps) {
       )}
       <input
         {...props.inputProps}
+        // Lets a container that is shown later (`KModal`) find and focus it
+        data-autofocus={props.inputProps?.autoFocus || undefined}
         value={value}
         required={props.required}
         placeholder={props.placeholder}

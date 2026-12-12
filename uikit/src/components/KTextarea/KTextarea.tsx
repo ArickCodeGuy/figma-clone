@@ -54,6 +54,8 @@ export function KTextarea(props: KTextareaProps) {
       )}
       <textarea
         {...props.textareaProps}
+        // Lets a container that is shown later (`KModal`) find and focus it
+        data-autofocus={props.textareaProps?.autoFocus || undefined}
         value={value}
         rows={rows}
         required={props.required}

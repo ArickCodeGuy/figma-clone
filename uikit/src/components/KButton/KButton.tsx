@@ -57,6 +57,8 @@ export function KButton(props: KButtonProps) {
       type={props.type}
       style={props.style}
       disabled={props.disabled}
+      // Lets a container that is shown later (`KModal`) find and focus it
+      data-autofocus={props.autoFocus || undefined}
       onClick={(e) => props.onClick?.(e)}
     >
       <KButtonIcon
