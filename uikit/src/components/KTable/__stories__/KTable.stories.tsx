@@ -63,7 +63,11 @@ export const Paginated: Story = {
     body: Array.from({ length: 12 }, (_, i) => ({
       key: String(i + 1),
       content: {
-        name: `Shape ${i + 1}`,
+        name: (
+          <>
+            Shape <span style={{ color: 'red' }}>${i + 1}</span>
+          </>
+        ),
         type: i % 2 ? 'Circle' : 'Rectangle',
         size: (i * 37) % 100,
       },

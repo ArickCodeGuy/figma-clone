@@ -1,7 +1,7 @@
 import type { KButtonProps } from '../KButton';
 import type { KIconNames } from '../KIcon/iconNames';
 
-export type KTableCellContent = string | number | undefined | null;
+export type KTableCellContent = React.ReactNode;
 
 /** Column. `K` is the union of column keys, e.g. `'name' | 'size'` */
 export type KTableHeadItem<K extends string = string> = {

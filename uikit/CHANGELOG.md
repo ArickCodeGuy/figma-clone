@@ -157,3 +157,7 @@ updated playwright screenshots
 
 - `KTooltip`: on hover and keyboard focus, flips when it does not fit, multi-line text
 - `KTextarea`: multi-line field, `Enter` adds a line break, optional `autoResize` up to `maxRows`
+
+### 1.0.4
+
+- `KTableCellContent` now accepts components

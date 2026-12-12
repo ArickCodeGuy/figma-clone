@@ -41,6 +41,8 @@
 
   th {
     white-space: nowrap;
+    // On mobile height is too small
+    height: 30px;
     background-color: var(--block-color);
   }
 

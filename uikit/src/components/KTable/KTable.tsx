@@ -14,7 +14,7 @@ import { KCheckbox } from '../KCheckbox';
 import { KTableActionsPopup } from './KTableActionsPopup';
 import { nextSort, sortRows } from './sortRows';
 
-function cellText(content: KTableCellContent): string | number {
+function cellText(content: KTableCellContent): React.ReactNode {
   // `0` is a value, only null / undefined are empty
   return content ?? '';
 }
