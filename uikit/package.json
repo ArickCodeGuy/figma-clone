@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "build-storybook": "storybook build",
     "playwright": "playwright test --config=playwright/playwright.config.ts",
-    "playwright:update-shapshots": "npm run playwright -- -u",
+    "playwright:update-snapshots": "npm run playwright -- -u",
     "playwright:dark": "npm run playwright -- --project=dark",
     "playwright:light": "npm run playwright -- --project=light"
   },
