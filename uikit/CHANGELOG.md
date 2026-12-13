@@ -163,3 +163,7 @@ updated playwright screenshots
 - `KTableCellContent` now accepts components
 - `KModal`: `Escape` closes the open modal (only the last opened one)
 - `KModal`: focuses the `autoFocus` element (`KButton`, `KInput`, `KTextarea`) on every show
+
+### 1.0.5
+
+- `KTooltip`: shown by a tap on touch screens, also by the first tap after a page change

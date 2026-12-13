@@ -59,6 +59,26 @@ test.describe('KTooltip', { tag: '@KTooltip' }, () => {
     await expect(button).not.toHaveAttribute('aria-describedby');
   });
 
+  test('hover after the element under the mouse was removed', async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(
+      <div>
+        <button style={{ width: 300, height: 100 }}>Previous page link</button>
+      </div>,
+    );
+    await component.getByRole('button').click();
+    await component.update(
+      <div>
+        <KTooltipComposedStories.Icon delay={0} />
+      </div>,
+    );
+
+    await page.locator('.KIcon').hover();
+    await expect(page.getByRole('tooltip')).toHaveText('Icon tooltip');
+  });
+
   test('delay: not shown on a quick pass', async ({ mount, page }) => {
     const component = await mount(<KTooltipComposedStories.Primary />);
     await component.getByRole('button').hover();
@@ -152,5 +172,62 @@ test.describe('KTooltip', { tag: '@KTooltip' }, () => {
     await component.getByRole('button').hover();
     await page.waitForTimeout(400);
     await expect(page.getByRole('tooltip')).toHaveCount(0);
+  });
+});
+
+test.describe('KTooltip on touch screens', { tag: '@KTooltip' }, () => {
+  test.use({ hasTouch: true });
+
+  test('first tap after a page change shows it', async ({ mount, page }) => {
+    // The tapped link of the previous page is removed from under the finger
+    const component = await mount(
+      <div>
+        <button style={{ width: 300, height: 100 }}>Previous page link</button>
+      </div>,
+    );
+    await component.getByRole('button').tap();
+    await component.update(
+      <div>
+        <KTooltipComposedStories.Icon />
+      </div>,
+    );
+
+    await page.locator('.KIcon').tap();
+    // At once: a tap has no hover to wait for
+    await expect(page.getByRole('tooltip')).toHaveText('Icon tooltip', {
+      timeout: 200,
+    });
+  });
+
+  test('stays after the tap, hidden by a tap elsewhere', async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(
+      <div style={{ padding: 100 }}>
+        <KTooltipComposedStories.Icon />
+      </div>,
+    );
+    const tooltip = page.getByRole('tooltip');
+
+    await page.locator('.KIcon').tap();
+    await page.waitForTimeout(500);
+    await expect(tooltip).toBeVisible();
+
+    await component.tap({ position: { x: 5, y: 5 } });
+    await expect(tooltip).toHaveCount(0);
+  });
+
+  test('hidden 3 s after the tap', async ({ mount, page }) => {
+    await page.clock.install();
+    await mount(<KTooltipComposedStories.Icon />);
+    const tooltip = page.getByRole('tooltip');
+
+    await page.locator('.KIcon').tap();
+    await expect(tooltip).toBeVisible();
+    await page.clock.runFor(2900);
+    await expect(tooltip).toBeVisible();
+    await page.clock.runFor(200);
+    await expect(tooltip).toHaveCount(0);
   });
 });

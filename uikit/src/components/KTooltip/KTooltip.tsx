@@ -7,6 +7,9 @@ import './styles.scss';
 /** Space between the element and the tooltip, and between the tooltip and the window edge */
 const GAP = 6;
 
+/** How long a tooltip opened by a tap stays, unless something else is tapped first */
+const TOUCH_SHOW_MS = 3000;
+
 const OPPOSITE: Record<KTooltipPlacement, KTooltipPlacement> = {
   top: 'bottom',
   bottom: 'top',
@@ -81,7 +84,8 @@ function computePosition(
 }
 
 /**
- * Shows `content` next to `children` on hover (after `delay`) and on keyboard focus.
+ * Shows `content` next to `children` on hover (after `delay`), on keyboard focus, and on a tap
+ * on touch screens (until something else is tapped, or for 3 s).
  * Hidden on leave, blur and `Escape`. Follows the element on scroll and resize.
  *
  * Rendered in `document.body`, so `overflow: hidden` parents do not cut it.
@@ -96,27 +100,77 @@ export function KTooltip(props: KTooltipProps) {
   const timer = useRef<number | undefined>(undefined);
   // Kept apart, so leaving with the mouse does not hide it while focused, and the other way round
   const [isHovered, setIsHovered] = useState(false);
+  const [isTouched, setIsTouched] = useState(false);
+  const delayRef = useRef(delay);
+  delayRef.current = delay;
   const [isFocused, setIsFocused] = useState(false);
   const [position, setPosition] = useState<Position>();
 
   const isShown =
-    (isHovered || isFocused) && !props.disabled && props.content != null;
+    (isHovered || isTouched || isFocused) &&
+    !props.disabled &&
+    props.content != null;
 
   function clearTimer(): void {
     window.clearTimeout(timer.current);
     timer.current = undefined;
   }
 
-  function handleMouseEnter(): void {
-    clearTimer();
-    if (delay <= 0) setIsHovered(true);
-    else timer.current = window.setTimeout(() => setIsHovered(true), delay);
-  }
+  // Native pointer events, not React's `onMouseEnter`: React builds enter/leave from
+  // `mouseover`/`mouseout`, and misses the first enter when the element under the pointer
+  // before was removed, e.g. the link tapped to open this page
+  useEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
 
-  function handleMouseLeave(): void {
-    clearTimer();
-    setIsHovered(false);
-  }
+    let touchHideTimer: number | undefined;
+    const hideTouched = () => {
+      window.clearTimeout(touchHideTimer);
+      setIsTouched(false);
+      document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+    };
+    const onOutsidePointerDown = (e: PointerEvent) => {
+      if (!anchor.contains(e.target as Node)) hideTouched();
+    };
+
+    const onPointerEnter = (e: PointerEvent) => {
+      // Touch has no hover, a tap is handled in `pointerdown`
+      if (e.pointerType === 'touch') return;
+      window.clearTimeout(timer.current);
+      if (delayRef.current <= 0) setIsHovered(true);
+      else {
+        timer.current = window.setTimeout(
+          () => setIsHovered(true),
+          delayRef.current,
+        );
+      }
+    };
+    const onPointerLeave = (e: PointerEvent) => {
+      // A finger lifted off the screen "leaves" too, the tooltip stays after the tap
+      if (e.pointerType === 'touch') return;
+      window.clearTimeout(timer.current);
+      setIsHovered(false);
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return;
+      // A tap shows it at once, a tap elsewhere or a few seconds hide it
+      window.clearTimeout(touchHideTimer);
+      setIsTouched(true);
+      touchHideTimer = window.setTimeout(hideTouched, TOUCH_SHOW_MS);
+      document.addEventListener('pointerdown', onOutsidePointerDown, true);
+    };
+
+    anchor.addEventListener('pointerenter', onPointerEnter);
+    anchor.addEventListener('pointerleave', onPointerLeave);
+    anchor.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      anchor.removeEventListener('pointerenter', onPointerEnter);
+      anchor.removeEventListener('pointerleave', onPointerLeave);
+      anchor.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+      window.clearTimeout(touchHideTimer);
+    };
+  }, []);
 
   function handleFocus(e: React.FocusEvent): void {
     // Only keyboard focus: a click focuses too, and the hover already handles the mouse
@@ -163,6 +217,7 @@ export function KTooltip(props: KTooltipProps) {
       if (e.key !== 'Escape') return;
       window.clearTimeout(timer.current);
       setIsHovered(false);
+      setIsTouched(false);
       setIsFocused(false);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -181,8 +236,6 @@ export function KTooltip(props: KTooltipProps) {
       ref={anchorRef}
       className={classNameArrayToString(['KTooltipAnchor', props.className])}
       style={props.style}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
       onFocus={handleFocus}
       onBlur={() => setIsFocused(false)}
     >
