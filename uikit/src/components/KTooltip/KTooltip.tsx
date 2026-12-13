@@ -8,7 +8,7 @@ import './styles.scss';
 const GAP = 6;
 
 /** How long a tooltip opened by a tap stays, unless something else is tapped first */
-const TOUCH_SHOW_MS = 3000;
+const TOUCH_SHOW_MS = 10000;
 
 const OPPOSITE: Record<KTooltipPlacement, KTooltipPlacement> = {
   top: 'bottom',

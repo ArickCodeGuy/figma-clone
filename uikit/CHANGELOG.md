@@ -167,3 +167,7 @@ updated playwright screenshots
 ### 1.0.5
 
 - `KTooltip`: shown by a tap on touch screens, also by the first tap after a page change
+
+### 1.0.6
+
+- `KTooltip` `TOUCH_SHOW_MS` `3000` -> `10000`
