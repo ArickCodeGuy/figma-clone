@@ -28,7 +28,9 @@ export default defineConfig({
       fileName: 'index',
     },
     rollupOptions: {
-      external: ['react', 'react-dom'],
+      // Font Awesome stays a dependency: its CSS and font are bundled by the app.
+      // In a library build Vite would inline the font into `index.css` as base64
+      external: ['react', 'react-dom', /^@fortawesome\/fontawesome-free\//],
       output: {
         dir: 'dist',
       },

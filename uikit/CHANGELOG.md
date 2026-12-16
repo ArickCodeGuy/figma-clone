@@ -171,3 +171,8 @@ updated playwright screenshots
 ### 1.0.6
 
 - `KTooltip` `TOUCH_SHOW_MS` `3000` -> `10000`
+
+### 1.0.7
+
+- Build: Font Awesome is no longer inlined into `dist/index.css` (1 MB -> 22 kB). It is imported from `dist/index.js`, the app bundles the solid font as its own file
+- `KIcon`: only free solid icons (`KIconNames` without brand icons, they never rendered with `fa-solid`). `pnpm icons` regenerates the names

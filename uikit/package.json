@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "build-pack": "tsc -b && vite build && npm pack",
     "lint": "eslint .",
+    "icons": "node scripts/generate-icon-names.mjs",
     "build-storybook": "storybook build",
     "playwright": "playwright test --config=playwright/playwright.config.ts",
     "playwright:update-snapshots": "npm run playwright -- -u",
