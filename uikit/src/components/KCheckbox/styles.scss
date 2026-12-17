@@ -27,7 +27,7 @@
     justify-content: center;
     width: var(--k-checkbox-size);
     height: var(--k-checkbox-size);
-    border: 2px solid var(--btn-color);
+    border: 2px solid var(--color-secondary);
     border-radius: calc(var(--block-roundness) / 2);
     background-color: transparent;
     color: var(--bgc);
@@ -48,6 +48,7 @@
   &--checked &-box,
   &--checked:hover:not(&--disabled) &-box {
     background-color: var(--btn-color);
+    border: 2px solid var(--btn-color);
 
     .KIcon {
       opacity: 1;

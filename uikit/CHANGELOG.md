@@ -176,3 +176,7 @@ updated playwright screenshots
 
 - Build: Font Awesome is no longer inlined into `dist/index.css` (1 MB -> 22 kB). It is imported from `dist/index.js`, the app bundles the solid font as its own file
 - `KIcon`: only free solid icons (`KIconNames` without brand icons, they never rendered with `fa-solid`). `pnpm icons` regenerates the names
+
+### 1.0.8
+
+- `KCheckbox` border color change
