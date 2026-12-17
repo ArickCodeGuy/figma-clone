@@ -180,3 +180,6 @@ updated playwright screenshots
 ### 1.0.8
 
 - `KCheckbox` border color change
+- Build: `react/jsx-runtime` is external, its production and development builds are no longer copied into `dist/index.js` (50.9 kB -> 41.5 kB)
+- Build: ESM only, the unused UMD build (`dist/index.umd.cjs`) is gone. Package 41 kB -> 28 kB
+- `vite-plugin-dts` moved to `devDependencies`: installing the uikit no longer installs TypeScript and API Extractor (153 -> 69 packages in a fresh app)

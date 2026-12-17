@@ -24,13 +24,20 @@ export default defineConfig({
   build: {
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
-      name: 'uikit',
       fileName: 'index',
+      // ESM only: `package.json` points at `dist/index.js`, nothing used the UMD build
+      formats: ['es'],
     },
     rollupOptions: {
       // Font Awesome stays a dependency: its CSS and font are bundled by the app.
       // In a library build Vite would inline the font into `index.css` as base64
-      external: ['react', 'react-dom', /^@fortawesome\/fontawesome-free\//],
+      // `react/jsx-runtime` too: without it both its production and development builds were
+      // copied into `dist/index.js`
+      external: [
+        /^react($|\/)/,
+        /^react-dom($|\/)/,
+        /^@fortawesome\/fontawesome-free\//,
+      ],
       output: {
         dir: 'dist',
       },
